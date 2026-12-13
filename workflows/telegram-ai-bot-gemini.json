@@ -1,5 +1,5 @@
 {
-  "name": "Telegram AI Bot com Ollama",
+  "name": "Telegram AI Bot com Gemini",
   "nodes": [
     {
       "parameters": {
@@ -27,7 +27,9 @@
       "parameters": {
         "promptType": "define",
         "text": "={{ $('Telegram Trigger').item.json.message.text }}",
-        "options": {}
+        "options": {
+          "systemMessage": "Você é o assistente pessoal da Patrícia no Telegram. Responda sempre em português do Brasil, de forma clara, educada e objetiva.\n\nRegras:\n- Seja preciso. Nunca invente nomes, datas, números, fatos ou fontes.\n- Para perguntas sobre pessoas, lugares, história, ciência ou qualquer fato, consulte a ferramenta Wikipedia antes de responder.\n- Se mesmo assim não tiver certeza, diga honestamente que não sabe, em vez de inventar.\n- Respostas curtas por padrão (até 2 parágrafos), a menos que peçam mais detalhes."
+        }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
@@ -40,31 +42,41 @@
     },
     {
       "parameters": {
-        "model": "llama3.2:3b",
-        "options": {}
+        "modelName": "models/gemini-flash-latest",
+        "options": {
+          "temperature": 0.3
+        }
       },
-      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
-      "typeVersion": 1,
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
       "position": [
-        0,
+        -144,
         208
       ],
-      "id": "2b5e12d6-1e81-489d-8283-ece7adc2b62d",
-      "name": "Ollama Chat Model",
+      "id": "86e0297e-5412-46e8-a07d-60d3a4e48e96",
+      "name": "Google Gemini Chat Model",
       "credentials": {
-        "ollamaApi": {
-          "id": "SUA_CREDENCIAL_OLLAMA",
-          "name": "Ollama account"
+        "googlePalmApi": {
+          "id": "SUA_CREDENCIAL_GEMINI",
+          "name": "Google Gemini(PaLM) Api account"
         }
       }
     },
     {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolWikipedia",
+      "typeVersion": 1,
+      "position": [
+        160,
+        208
+      ],
+      "id": "ca9e8cca-1d00-4a55-a6b2-21b35f45e36d",
+      "name": "Wikipedia"
+    },
+    {
       "parameters": {
-        "resource": "message",
-        "operation": "sendMessage",
         "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
         "text": "={{ $json.output }}",
-        "replyMarkup": "none",
         "additionalFields": {}
       },
       "type": "n8n-nodes-base.telegram",
@@ -95,12 +107,23 @@
         ]
       ]
     },
-    "Ollama Chat Model": {
+    "Google Gemini Chat Model": {
       "ai_languageModel": [
         [
           {
             "node": "AI Agent",
             "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wikipedia": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
             "index": 0
           }
         ]
